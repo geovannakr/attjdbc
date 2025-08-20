@@ -38,7 +38,7 @@ public class FilmeDAO {
 
             ResultSet rs = stmt.executeQuery(query);
 
-            while (rs.next()){
+            while (rs.next()) {
                 int id = rs.getInt("id");
                 String titulo = rs.getString("titulo");
                 String genero = rs.getString("genero");
@@ -54,7 +54,33 @@ public class FilmeDAO {
         return filmes;
     }
 
-    public List<ListagemPorCliente> ListarFilmesPorCliente(){
-        String query = "SELECT id, titulo, genero, anoLancamento FROM filme WHERE id equals VALUES (?)";
+    public static List<Filme> ListarFilmesPorCliente(int idCliente) {
+        String query = "SELECT f.titulo, f.genero, f.anoLancamento "
+                + "FROM filme AS f "
+                + "INNER JOIN aluguel AS a ON f.id = a.filme_id "
+                + "WHERE a.cliente_id = ?";
+
+        List<Filme> filmes = new ArrayList<>();
+
+        try (Connection conn = Conexao.conectar();
+             PreparedStatement stmt = conn.prepareStatement(query)) {
+
+            stmt.setInt(1, idCliente);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+
+                while (rs.next()) {
+                    String titulo = rs.getString("titulo");
+                    String genero = rs.getString("genero");
+                    int anoLancamento = rs.getInt("anoLancamento");
+
+                    Filme filme = new Filme(titulo, genero, anoLancamento);
+                    filmes.add(filme);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return filmes;
     }
 }

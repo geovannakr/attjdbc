@@ -202,9 +202,9 @@ public class Main {
 
         List<AluguelListagem> alugueis = aluguelDAO.listarAlugueis();
 
-        for(Aluguel aluguels: alugueis){
+        for(AluguelListagem aluguels: alugueis){
             System.out.println("---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------");
-            System.out.println("IdAluguel: " + aluguels.getId() + "  ||  Cliente id: " + aluguels.getClienteId() + "  ||  Filme id: " + aluguels.getFilmeID() + "  ||  Data aluguel: " + aluguels.getDataAluguel());
+            System.out.println("IdAluguel: " + aluguels.getId() + "  ||  Nome do cliente: " + aluguels.getNomeCliente() + "  ||  Título do filme: " + aluguels.getTituloFilme() + "  ||  Data aluguel: " + aluguels.getDataAluguel());
             System.out.println("---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------");
         }
     }
@@ -222,24 +222,55 @@ public class Main {
     }
 
     public static void listarFilmesPorClientes(){
-        ClienteDAO dao = new ClienteDAO();
+        ClienteDAO clienteDao = new ClienteDAO();
+        List<Cliente> clientes = clienteDao.listarClientes();
 
-        List<Cliente> clientes = dao.listarClientes();
         for(Cliente cliente : clientes){
             System.out.println("---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------");
             System.out.println("Id: " + cliente.getId() + "  ||  Nome do cliente: " + cliente.getNome() + "  ||  Email: " + cliente.getEmail());
             System.out.println("---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------");
         }
-        System.out.println("Digite o id do cliente que gostaria de ver os filmes alugados: ");
+
+        System.out.println("Digite o ID do cliente que gostaria de ver os filmes alugados:");
         int idClient = LER.nextInt();
         LER.nextLine();
 
+        List<Filme> filmes = FilmeDAO.ListarFilmesPorCliente(idClient);
 
-
+        if (!filmes.isEmpty()) {
+            System.out.println("\n--- Filmes alugados pelo cliente com ID " + idClient + " ---");
+            for (Filme filme : filmes) {
+                System.out.println("Título: " + filme.getTitulo() + " | Gênero: " + filme.getGenero() + " | Ano: " + filme.getAnoLancamento());
+            }
+        } else {
+            System.out.println("\nNão foram encontrados filmes alugados para o cliente com ID " + idClient);
+        }
     }
 
     public static void listarClientesPorFilmes(){
+        FilmeDAO filmeDAO = new FilmeDAO();
+        List<Filme> filmes = filmeDAO.listarFilmes();
 
+        for (Filme filme : filmes) {
+            System.out.println("---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------");
+            System.out.println("Id: " + filme.getId() + "  || Titulo: " + filme.getTitulo() + "  || Gênero: " + filme.getGenero());
+            System.out.println("---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------");
+        }
+
+        System.out.println("Digite o ID do filme que gostaria de ver os clientes que o alugaram: ");
+        int idFilm = LER.nextInt();
+        LER.nextLine();
+
+        List<Cliente> clientes = ClienteDAO.ListarClientesPorFilme(idFilm);
+
+        if (!clientes.isEmpty()) {
+            System.out.println("\n--- Clientes que alugaram o filme: ---");
+            for(Cliente cliente : clientes) {
+                System.out.println("Id: " + cliente.getId() + "  ||  Nome do cliente: " + cliente.getNome() + "  ||  Email: " + cliente.getEmail());
+            }
+        } else {
+            System.out.println("\nNão foram encontrados clientes que alugaram esse filme.");
+        }
     }
 
 }

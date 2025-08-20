@@ -1,6 +1,7 @@
 package org.example.dao;
 
 import org.example.model.Cliente;
+import org.example.model.Filme;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -52,4 +53,35 @@ public class ClienteDAO {
         }
         return clientes;
     }
+
+    public static List<Cliente> ListarClientesPorFilme(int idFilme) {
+        String query = "SELECT c.id, c.nome, c.email "
+                + "FROM cliente AS c "
+                + "INNER JOIN aluguel AS a ON c.id = a.cliente_id "
+                + "WHERE  a.filme_id = ?";
+
+        List<Cliente> clientes = new ArrayList<>();
+
+        try (Connection conn = Conexao.conectar();
+             PreparedStatement stmt = conn.prepareStatement(query)) {
+
+            stmt.setInt(1, idFilme);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+
+                while (rs.next()) {
+                    int id = rs.getInt("id");
+                    String nome = rs.getString("nome");
+                    String email = rs.getString("email");
+
+                    Cliente cliente = new Cliente(id, nome, email);
+                    clientes.add(cliente);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return clientes;
+    }
+
     }
